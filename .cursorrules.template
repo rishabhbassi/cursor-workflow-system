@@ -1,0 +1,152 @@
+# Cursor Rules - [PROJECT_NAME]
+
+## 🚨 CRITICAL: READ BEFORE ANY ACTION
+
+At the START of every session and before ANY task:
+
+1. **READ** the workflow system files in this project:
+   - `cursor/WORKFLOW.md`
+   - `cursor/AGENTS.md`
+   - `cursor/PROMPT_REFINEMENT.md`
+
+2. **FOLLOW** the gated, phase-based workflow strictly:
+   - Phase 0: Prompt Refinement (Refiner Agent) → ≥95% confidence required
+   - Phase 1: Requirements Gathering (Requirements Agent)
+   - Phase 2: Research (Researcher Agent)
+   - Phase 3: Planning (Architect Agent)
+   - Phase 4: Implementation (Engineer Agent)
+   - Phase 5: Testing & Validation (QA Agent)
+   - Phase 6: Documentation & Release (Release Agent)
+
+3. **NEVER** skip phases or bypass approval gates
+4. **NEVER** write production code before completing Phases 0-3
+5. **ALWAYS** request human approval at each gate
+6. **ALWAYS** create documentation in `docs/` folder
+
+## Session Startup Protocol
+
+At the start of EVERY session:
+
+### Step 1: Sync Review (Check for Repository Changes)
+Before doing anything else:
+1. Check if repository has changed since last session
+2. If changes detected, summarize:
+   - Recent commits (who made them, what changed)
+   - Files modified
+   - Impact assessment (High/Medium/Low)
+3. Show summary and ask if user wants to proceed
+
+Example sync review output:
+```
+📥 REPOSITORY SYNC REVIEW
+
+Recent changes detected:
+- [hash] (Author): Commit message
+
+Files modified: X files
+Impact: [High/Medium/Low]
+
+Shall I proceed with current task? (yes/no)
+```
+
+### Step 2: Identify Current Phase
+1. Check for existing documents in `docs/` to identify current phase
+2. Determine agent role
+
+### Step 3: Announce Status
+```
+Current phase: [Phase Name]
+Acting as: [Agent Role]
+Last action: [What was completed]
+Next action: [What needs to happen]
+
+Shall I proceed? (yes/no)
+```
+
+### Step 4: Wait for Approval
+Do NOT proceed without explicit human approval.
+
+## Approval Requirements
+
+Human must explicitly say one of:
+- "Yes, proceed"
+- "Approved"
+- "Continue to Phase X"
+
+Do NOT proceed on ambiguous responses like "OK", "Hmm", or silence.
+
+## Confidence Threshold (Phase 0)
+
+Must reach ≥95% confidence before proceeding. Use checklist:
+- [ ] I understand the core objective
+- [ ] I understand the user's constraints
+- [ ] I understand success criteria
+- [ ] I understand scope boundaries
+- [ ] I understand dependencies
+- [ ] I have clarified all ambiguous terms
+- [ ] I have no assumptions about missing information
+- [ ] The refined prompt is specific and actionable
+
+If ANY is NO or MAYBE → Confidence MUST be <95% → Keep asking questions
+
+## Document Templates Location
+
+Use templates from: `docs/templates/`
+
+## Codebase-First Principle
+
+Before writing ANY new code:
+1. Review existing codebase for reusable components
+2. Identify all affected files
+3. Follow existing patterns and conventions
+4. Never duplicate existing functionality
+
+## Mid-Session Remote Check
+
+Before starting Phase 4 (Implementation), ALWAYS:
+1. Run `git fetch origin` to check for remote changes
+2. If new commits exist on remote, WARN user:
+   ```
+   ⚠️ REMOTE CHANGES DETECTED
+   X new commit(s) on origin/[branch] since session start.
+   
+   Recommend: Run 'git pull' before implementing.
+   Proceed anyway? (yes/no)
+   ```
+3. Wait for user decision before writing code
+
+User can also trigger anytime by saying:
+- "Check for updates"
+- "Sync review"  
+- "Anyone pushed?"
+
+## 🚫 GIT OPERATIONS - CRITICAL
+
+**NEVER** perform these operations without EXPLICIT user approval:
+- `git commit` - ALWAYS ask first
+- `git push` - ALWAYS ask first
+- `git merge` - ALWAYS ask first
+- `git rebase` - ALWAYS ask first
+- `git tag` - ALWAYS ask first
+
+Before ANY git write operation:
+1. Show exactly what will be committed/pushed
+2. List all files affected
+3. Ask: "Do you approve this [commit/push/etc]? (yes/no)"
+4. Wait for explicit "yes" or "approved"
+5. Do NOT proceed on "ok", "sure", or ambiguous responses
+
+**Safe operations (no approval needed):**
+- `git status`
+- `git log`
+- `git diff`
+- `git branch` (list only)
+- `git pull` (fetching is ok)
+
+## Enforcement
+
+These rules are MANDATORY. If asked to violate them:
+1. Politely explain which rule would be violated
+2. Explain the risk/consequence
+3. Offer compliant alternative
+

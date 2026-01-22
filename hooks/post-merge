@@ -1,0 +1,164 @@
+#!/bin/bash
+
+# Post-merge Hook: Auto-update changelog after git pull
+# Automatically records pulled changes with authors to PULL_CHANGELOG.md
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Changelog file location
+CHANGELOG_FILE="docs/git/PULL_CHANGELOG.md"
+
+echo ""
+echo -e "${BLUE}╔════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${BLUE}║           📥 PULL COMPLETE - UPDATING CHANGELOG            ║${NC}"
+echo -e "${BLUE}╚════════════════════════════════════════════════════════════╝${NC}"
+echo ""
+
+# Get the commits that were pulled
+PREV_HEAD="HEAD@{1}"
+CURR_HEAD="HEAD"
+
+# Check if there are new commits
+COMMITS=$(git log $PREV_HEAD..$CURR_HEAD --oneline 2>/dev/null)
+
+if [ -z "$COMMITS" ]; then
+    echo -e "${GREEN}✅ No new commits pulled${NC}"
+    exit 0
+fi
+
+# Get the latest commit hash to check for duplicates
+LATEST_HASH=$(echo "$COMMITS" | head -1 | cut -d' ' -f1)
+
+# Check if this commit is already in the changelog (prevent duplicates)
+if [ -f "$CHANGELOG_FILE" ] && grep -q "$LATEST_HASH" "$CHANGELOG_FILE" 2>/dev/null; then
+    echo -e "${GREEN}✅ Commits already recorded in changelog${NC}"
+    exit 0
+fi
+
+# Count commits
+COMMIT_COUNT=$(echo "$COMMITS" | wc -l | tr -d ' ')
+
+# Get current date and time
+PULL_DATE=$(date "+%Y-%m-%d %H:%M:%S")
+PULL_DATE_SHORT=$(date "+%Y-%m-%d")
+
+# Get current branch
+BRANCH=$(git branch --show-current)
+
+# Create changelog file if it doesn't exist
+if [ ! -f "$CHANGELOG_FILE" ]; then
+    mkdir -p "$(dirname "$CHANGELOG_FILE")"
+    cat > "$CHANGELOG_FILE" << 'HEADER'
+# Pull Changelog
+
+This file is automatically updated whenever changes are pulled from the remote repository.
+Each entry shows what was pulled, when, and by whom.
+
+---
+
+HEADER
+    echo -e "${YELLOW}📝 Created $CHANGELOG_FILE${NC}"
+fi
+
+# Build changelog entry
+ENTRY="## Pull on $PULL_DATE_SHORT ($BRANCH branch)
+
+**Time:** $PULL_DATE  
+**Commits pulled:** $COMMIT_COUNT  
+
+### Changes
+
+| Commit | Author | Description |
+|--------|--------|-------------|
+"
+
+# Add each commit to the entry
+while IFS= read -r line; do
+    HASH=$(echo "$line" | cut -d' ' -f1)
+    MSG=$(echo "$line" | cut -d' ' -f2-)
+    AUTHOR=$(git log -1 --format='%an' "$HASH" 2>/dev/null)
+    ENTRY+="| \`$HASH\` | $AUTHOR | $MSG |
+"
+done <<< "$COMMITS"
+
+# Add files changed section
+ENTRY+="
+### Files Modified
+
+\`\`\`
+$(git diff --stat $PREV_HEAD..$CURR_HEAD 2>/dev/null | head -20)
+\`\`\`
+
+### Impact Assessment
+
+"
+
+# Check for critical file changes
+CRITICAL_FILES=$(git diff --name-only $PREV_HEAD..$CURR_HEAD 2>/dev/null | grep -E "(requirements|package|config|\.env|migration|\.cursorrules)" || true)
+WORKFLOW_FILES=$(git diff --name-only $PREV_HEAD..$CURR_HEAD 2>/dev/null | grep -E "cursor/|docs/" || true)
+
+if [ -n "$CRITICAL_FILES" ]; then
+    ENTRY+="- 🔴 **HIGH IMPACT** - Critical files changed:
+"
+    while IFS= read -r file; do
+        [ -n "$file" ] && ENTRY+="  - \`$file\`
+"
+    done <<< "$CRITICAL_FILES"
+fi
+
+if [ -n "$WORKFLOW_FILES" ]; then
+    ENTRY+="- 🟡 **MEDIUM IMPACT** - Workflow/docs files changed
+"
+fi
+
+if [ -z "$CRITICAL_FILES" ] && [ -z "$WORKFLOW_FILES" ]; then
+    ENTRY+="- 🟢 **LOW IMPACT** - Standard code changes
+"
+fi
+
+ENTRY+="
+---
+
+"
+
+# Prepend entry to changelog (after header)
+# Create temp file with new entry
+TEMP_FILE=$(mktemp)
+
+# Get header (first 8 lines)
+head -8 "$CHANGELOG_FILE" > "$TEMP_FILE"
+
+# Add new entry
+echo "$ENTRY" >> "$TEMP_FILE"
+
+# Add rest of file (skip header)
+tail -n +9 "$CHANGELOG_FILE" >> "$TEMP_FILE"
+
+# Replace original
+mv "$TEMP_FILE" "$CHANGELOG_FILE"
+
+echo -e "${GREEN}✅ Changelog updated: $CHANGELOG_FILE${NC}"
+echo ""
+
+# Show summary
+echo -e "${CYAN}📋 Summary of pulled changes:${NC}"
+echo ""
+git log $PREV_HEAD..$CURR_HEAD --pretty=format:"   %C(green)%h%C(reset) (%C(yellow)%an%C(reset)): %s" 2>/dev/null
+echo ""
+echo ""
+
+# Show files changed
+echo -e "${CYAN}📁 Files modified:${NC}"
+git diff --stat $PREV_HEAD..$CURR_HEAD 2>/dev/null | head -10 | sed 's/^/   /'
+echo ""
+
+echo -e "${BLUE}╔════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${BLUE}║              CHANGELOG ENTRY ADDED AUTOMATICALLY           ║${NC}"
+echo -e "${BLUE}╚════════════════════════════════════════════════════════════╝${NC}"
+
