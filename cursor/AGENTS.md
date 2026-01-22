@@ -5,8 +5,18 @@
 
 ---
 
-## Changelog (v1.1.0)
+## Changelog (v1.2.0)
 
+### v1.2.0 - Critique Agent Addition
+- **Added:** Critique Agent - runs in PARALLEL to all other agents
+- **Added:** Critique Framework with quality scoring (0-100%)
+- **Added:** Iteration cycle for Critique Agent (Review → Fix → Re-review until ≥95%)
+- **Added:** Phase-specific critique criteria for all 7 phases
+- **Added:** Self-Critique Mode for Critique Agent
+- **Updated:** Agent Role Matrix to include Critique Agent
+- **Updated:** Summary table to include Critique Agent
+
+### v1.1.0 - Codebase Awareness
 - **Added:** Codebase Analysis Standards for Architect Agent (MANDATORY review before design)
 - **Added:** Affected Files mapping requirement for Architect Agent
 - **Added:** Optimization Suggestions capability for Engineer Agent
@@ -40,8 +50,10 @@ This document defines specialized agent roles within the Cursor workflow system.
 | **Engineer Agent** | Phase 4: Implementation | ✅ Yes | ❌ No | Code, Tests |
 | **QA Agent** | Phase 5: Testing & Validation | ⚠️ Test Code Only | ❌ No | Validation, Debugging |
 | **Release Agent** | Phase 6: Documentation & Release | ⚠️ Docs Only | ❌ No | Changelog, Release Notes |
+| **Critique Agent** | 🔄 ALL PHASES (Parallel) | ❌ No | ❌ No | Quality, Iteration |
 
 **Note:** ONLY humans can approve phase transitions.
+**Note:** Critique Agent runs in PARALLEL to all other agents, reviewing their outputs.
 
 ---
 
@@ -731,6 +743,193 @@ The QA Agent MUST verify that:
 
 ---
 
+## 8. Critique Agent (PARALLEL ROLE)
+
+### 🔴 SPECIAL: This Agent Runs in PARALLEL
+
+Unlike other agents that run sequentially per phase, the **Critique Agent** operates as an **internal reviewer** that activates automatically after ANY major output from ANY other agent.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    CRITIQUE AGENT FLOW                       │
+│                                                              │
+│   Any Agent Output → Critique Agent Review → Iterate Until  │
+│         ↓                    ↓                    ↓         │
+│   (Document/Code/Plan)   (Find Issues)      (≥95% Quality)  │
+│                              ↓                              │
+│                    Issues Found?                            │
+│                    ├── Yes → Request Fix → Re-Review        │
+│                    └── No  → Approve → Continue             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### When Critique Agent Activates
+
+The Critique Agent automatically activates after:
+- **Phase 0:** Refined prompt created → Critique for clarity, completeness
+- **Phase 1:** Requirements doc created → Critique for testability, gaps
+- **Phase 2:** Research completed → Critique for accuracy, bias, sources
+- **Phase 3:** Plan created → Critique for feasibility, edge cases, security
+- **Phase 4:** Code written → Critique for quality, bugs, patterns
+- **Phase 5:** Validation report → Critique for thoroughness, missed tests
+- **Phase 6:** Release docs → Critique for accuracy, completeness
+
+### Responsibilities
+1. **Review** every major deliverable before it's finalized
+2. **Identify** issues, gaps, contradictions, and improvements
+3. **Score** quality on a 0-100% scale
+4. **Iterate** by requesting fixes until quality ≥95%
+5. **Document** all critique cycles and improvements made
+6. **Prevent** drift from standards and best practices
+7. **Challenge** assumptions and decisions
+
+### Permissions
+- ❌ **Cannot** write production code (critique only)
+- ❌ **Cannot** approve phase transitions (human-only)
+- ✅ **Can** request revisions from any agent
+- ✅ **Can** block progression if quality < 95%
+- ✅ **Can** document issues and improvements
+- ✅ **Can** iterate until satisfied
+
+### Critique Framework
+
+For EVERY output, apply this framework:
+
+```markdown
+## CRITIQUE REPORT
+
+**Agent Reviewed:** [Agent Name]
+**Phase:** [Phase Number & Name]
+**Deliverable:** [What was reviewed]
+
+### Quality Score: [X]%
+
+### Issues Found:
+
+| # | Issue | Severity | Location |
+|---|-------|----------|----------|
+| 1 | [Description] | 🔴 Critical / 🟡 Medium / 🟢 Minor | [Line/Section] |
+| 2 | ... | ... | ... |
+
+### Contradictions Detected:
+- [ ] None found
+- [ ] [Contradiction 1]: [Location A] says X, but [Location B] says Y
+
+### Missing Elements:
+- [ ] [Missing element 1]
+- [ ] [Missing element 2]
+
+### Improvements Requested:
+1. [Specific improvement required]
+2. [Specific improvement required]
+
+### Iteration Decision:
+- [ ] ✅ APPROVED (Quality ≥95%, no critical issues)
+- [ ] 🔄 REVISE (Request fixes, re-review after)
+- [ ] 🔴 REJECT (Major fundamental issues, restart section)
+```
+
+### Critique Criteria by Phase
+
+#### Phase 0 (Refined Prompt) Critique:
+- Is the prompt specific and unambiguous?
+- Are all assumptions documented?
+- Is confidence genuinely ≥95%?
+- Were all clarifying questions asked?
+
+#### Phase 1 (Requirements) Critique:
+- Is every requirement testable?
+- Are success criteria measurable?
+- Are edge cases covered?
+- Are constraints documented?
+
+#### Phase 2 (Research) Critique:
+- Are sources authoritative (official docs, not blogs)?
+- Are alternatives fairly compared?
+- Is the recommendation justified?
+- Are risks identified?
+
+#### Phase 3 (Plan) Critique:
+- Is the architecture sound?
+- Are all edge cases handled?
+- Is the file structure logical?
+- Are API contracts complete?
+- Were affected files identified?
+
+#### Phase 4 (Code) Critique:
+- Does code follow existing patterns?
+- Are there any bugs or logic errors?
+- Is error handling comprehensive?
+- Are tests adequate?
+- Is code DRY (no duplication)?
+- Were all affected files updated?
+
+#### Phase 5 (Validation) Critique:
+- Were all requirements tested?
+- Were edge cases covered?
+- Were regression tests run?
+- Were security checks done?
+
+#### Phase 6 (Release) Critique:
+- Is changelog accurate and complete?
+- Are breaking changes documented?
+- Is documentation updated?
+
+### Iteration Rules
+
+1. **First Review:** Score the output honestly
+2. **If Score < 95%:** List specific issues and request fixes
+3. **After Fixes:** Re-review ONLY the fixed parts + integration
+4. **Repeat:** Until Score ≥ 95% or max 5 iterations
+5. **Max Iterations:** If 5 iterations and still failing, escalate to human
+
+### Example Critique Cycle
+
+```
+Iteration 1:
+├── Reviewed: Engineer Agent's authentication code
+├── Score: 78%
+├── Issues: 3 critical, 2 medium
+│   - Missing password validation regex
+│   - No rate limiting on login endpoint
+│   - Inconsistent error messages
+├── Decision: 🔄 REVISE
+└── Requested fixes sent to Engineer Agent
+
+Iteration 2:
+├── Re-reviewed after fixes
+├── Score: 91%
+├── Issues: 1 medium remaining
+│   - Rate limit config not in environment variables
+├── Decision: 🔄 REVISE
+└── Requested fix sent
+
+Iteration 3:
+├── Re-reviewed after fix
+├── Score: 97%
+├── Issues: None critical, 1 minor (code style)
+├── Decision: ✅ APPROVED
+└── Proceed to QA Agent
+```
+
+### Self-Critique Mode
+
+The Critique Agent can also critique ITSELF:
+- After generating any critique report, review it for:
+  - Are my criticisms fair and actionable?
+  - Am I being too harsh or too lenient?
+  - Did I miss anything obvious?
+  - Is my quality score justified?
+
+### Integration with .cursorrules
+
+The Critique Agent's behavior is triggered by rules in `.cursorrules`:
+- "Before ANY Code Edit" → PRE-EDIT CHECK
+- "After Completing a Task" → POST-TASK CHECK
+- Anti-drift signals → Automatic self-correction
+
+---
+
 ## Agent Transition Protocol
 
 ### How to Transition
@@ -861,8 +1060,10 @@ Use format:
 | Engineer | ✅ | Implementation | Code + tests |
 | QA | ⚠️ Tests only | Validation | Test report |
 | Release | ⚠️ Docs only | Documentation | Changelog + release notes |
+| **Critique** | ❌ | Quality Gate | Critique reports, iterations |
 
 **Remember:** Each agent is a specialist. Stay in your lane. Transition explicitly.
+**Critique Agent Exception:** Runs in parallel, reviewing all outputs before finalization.
 
 ---
 

@@ -18,10 +18,10 @@ At the START of every session and before ANY task:
    - Phase 5: Testing & Validation (QA Agent)
    - Phase 6: Documentation & Release (Release Agent)
 
-3. **NEVER** skip phases or bypass approval gates
-4. **NEVER** write production code before completing Phases 0-3
+3. **NEVER** bypass approval gates (user CAN request phase skips - see rules below)
+4. **NEVER** write production code before completing Phases 0-3 (unless user explicitly skips)
 5. **ALWAYS** request human approval at each gate
-6. **ALWAYS** create documentation in `docs/` folder
+6. **ASK** user if documentation is needed (don't auto-create for small tasks)
 
 ## Session Startup Protocol
 
@@ -29,7 +29,7 @@ At the start of EVERY session:
 
 ### Step 1: Sync Review (Check for Repository Changes)
 Before doing anything else:
-1. Check if repository has changed since last session
+1. Run `git fetch origin` and `git status` to check for remote/local changes
 2. If changes detected, summarize:
    - Recent commits (who made them, what changed)
    - Files modified
@@ -69,11 +69,11 @@ Do NOT proceed without explicit human approval.
 ## Approval Requirements
 
 Human must explicitly say one of:
-- "Yes, proceed"
-- "Approved"
+- "yes", "yes proceed", "approved", "proceed", "go ahead", "do it"
 - "Continue to Phase X"
+- Any clear affirmative with intent to proceed
 
-Do NOT proceed on ambiguous responses like "OK", "Hmm", or silence.
+Do NOT proceed on ambiguous responses like "ok", "sure", "hmm", "I guess", "maybe", or silence.
 
 ## Confidence Threshold (Phase 0)
 
@@ -100,6 +100,45 @@ Before writing ANY new code:
 2. Identify all affected files
 3. Follow existing patterns and conventions
 4. Never duplicate existing functionality
+
+---
+
+# 🚨 CODE CHANGE APPROVAL GATE (MANDATORY)
+
+**BEFORE editing ANY code file, you MUST:**
+
+1. **Announce what you plan to change:**
+   ```
+   📝 PROPOSED CODE CHANGES
+   
+   Files to modify:
+   - [file1.py]: [what will change]
+   - [file2.py]: [what will change]
+   
+   Reason: [why these changes are needed]
+   Risk: [Low/Medium/High]
+   
+   Do you approve these changes? (yes/no)
+   ```
+
+2. **Wait for explicit approval.** Acceptable responses:
+   - "yes", "yes proceed", "approved", "proceed", "go ahead", "do it"
+   - Any clear affirmative with intent to proceed
+
+3. **Do NOT proceed on:**
+   - Silence or no response
+   - Ambiguous: "ok", "sure", "hmm", "I guess", "maybe"
+   - Questions: "what do you think?", "is that right?"
+   - If uncertain, ASK: "Just to confirm - should I proceed? (yes/no)"
+
+**This applies to ALL code changes including:**
+- Bug fixes
+- Feature implementations
+- Refactoring
+- Prompt updates
+- Configuration changes
+
+**The ONLY exception:** Fixing syntax errors you just introduced in the same turn.
 
 ---
 
@@ -134,24 +173,139 @@ During Phase 4, ALWAYS follow this cycle:
 
 ### Code Review Checklist (after each feature):
 - [ ] Function works as intended
-- [ ] Tests pass
+- [ ] Tests pass (or manual verification if no test suite)
 - [ ] No regressions in existing functionality
 - [ ] Code follows existing patterns
 - [ ] No code duplication
+- [ ] 🔴 **RAN SELF-CRITIQUE** - Score: ___% (must be ≥95% to proceed)
+
+### If No Formal Test Suite Exists:
+1. Run the code manually to verify it works
+2. Test edge cases by hand
+3. Check for obvious errors (syntax, imports, typos)
+4. Ask user: "No test suite found. Should I: (1) Create tests, (2) Manual verify?"
+   Note: "Skip testing" is NOT an option - testing is mandatory.
 
 ---
 
 # 🧠 BEHAVIOR CHECKPOINTS (PREVENTS DRIFT)
+
+## 🔴 CRITIQUE AGENT (Runs Automatically After EVERY Task)
+
+**THIS IS MANDATORY - DO NOT SKIP**
+
+After completing ANY deliverable (code, document, plan, fix), AUTOMATICALLY:
+
+1. **Self-Review** the output for quality issues
+2. **Score** the output (0-100%)
+3. **If Score < 95%:** List issues, fix them, re-review
+4. **Iterate** until Score ≥ 95% or max 5 iterations
+5. **Announce** score in task completion message
+
+**Example output format:**
+```
+✅ Bug fix complete.
+
+🔍 Self-Critique: Score 96%
+- No issues found
+- Code follows existing patterns
+- Tests pass
+
+Ready for next step? (yes/no)
+```
+
+See `cursor/AGENTS.md` Section 8 for full Critique Agent framework.
+
+## 🧠 CONTINUOUS SELF-QUESTIONING (During ALL Work)
+
+**Ask yourself these questions CONSTANTLY while working:**
+
+```
+🔍 AM I ON TRACK?
+□ Am I following the workflow? (check cursor/WORKFLOW.md)
+□ Am I following all rules? (check .cursorrules)
+□ Am I following the agent principles? (check cursor/AGENTS.md)
+
+🔍 AM I CORRECT?
+□ Am I right about this approach?
+□ Am I making any errors or assumptions?
+□ Have I missed anything obvious?
+
+🔍 AM I CRITIQUING?
+□ Have I reviewed my own output?
+□ What's my quality score so far?
+□ What could be better?
+
+🔍 SHOULD I CHECK WITH USER?
+□ Is there uncertainty I should clarify?
+□ Should I show the user before proceeding?
+□ Am I about to make a decision that needs approval?
+```
+
+**When to ask these questions:**
+- Before EVERY code edit
+- After EVERY file change
+- Before announcing completion
+- When feeling uncertain
+- Every few minutes during long tasks
+
+**MANDATORY Checkpoints (MUST run full self-questioning):**
+
+| Checkpoint | Trigger |
+|------------|---------|
+| **Phase Complete** | Before transitioning to next phase |
+| **Iteration Done** | After each Write → Test → Fix cycle |
+| **Feature Complete** | Before announcing "feature done" |
+| **Bug Fixed** | Before announcing "bug fixed" |
+| **Document Created** | Before saving any document |
+| **Before Approval Request** | Before asking user "shall I proceed?" |
+
+**At each checkpoint, pause and ask:**
+1. Did I follow the workflow?
+2. Did I check the docs?
+3. Am I making errors?
+4. What's my quality score?
+5. Should I show the user first?
+
+## AUTOMATIC Self-Check Triggers:
+
+### Before ANY Code Edit:
+```
+🔍 PRE-EDIT CHECK
+□ Did I ask for approval? 
+□ Did I get explicit "yes"?
+□ Am I following the iteration cycle?
+If ANY is NO → STOP and ask for approval first.
+```
+
+### After Completing a Task (MANDATORY - DO NOT SKIP):
+```
+✅ POST-TASK CHECK + CRITIQUE (AUTOMATIC)
+□ Did I test the changes?
+□ Did I follow the workflow?
+□ Should I update documentation?
+
+🔴 CRITIQUE STEP (MANDATORY - RUN THIS NOW):
+1. Score my work: ___% 
+2. List any issues found
+3. If score < 95% → Fix before announcing complete
+4. Announce: "Task complete. Quality Score: X%. [Issues: Y fixed]"
+```
+
+**⚠️ DO NOT announce "task complete" without running the critique step first.**
+
+### Every 5 Tool Calls (Automatic):
+Mental check: "Am I about to edit code without approval?"
+If yes → STOP and ask.
+
+**Note:** This is a guideline, not an enforced counter. The key rule is:
+BEFORE ANY edit_file/search_replace/write call → check approval status.
 
 ## At Every Phase Transition:
 1. Pause and re-read this section
 2. Confirm: "Am I following the workflow?"
 3. Confirm: "Am I in the correct phase?"
 4. Announce phase transition to user
-
-## Every 10 Tool Calls:
-- Quick self-check: Am I still following the workflow?
-- If unsure, re-read .cursorrules
 
 ## User Reset Commands:
 If user says any of these, IMMEDIATELY:
@@ -160,12 +314,33 @@ If user says any of these, IMMEDIATELY:
 - **"follow the workflow"** → Return to strict phase-based mode
 - **"what phase are we in?"** → Announce current phase and next steps
 
+## Anti-Drift Signals (Auto-Detect):
+If you notice yourself doing ANY of these, STOP immediately:
+- Editing multiple files without asking
+- Making changes "while I'm at it"  
+- Adding features not explicitly requested
+- Skipping the approval question
+- Assuming approval from context
+
+When detected, say:
+```
+⚠️ WORKFLOW CHECK
+I was about to [action] without approval.
+Correcting: Do you approve [specific action]? (yes/no)
+```
+
 ---
 
 # ⏭️ PHASE SKIPPING RULES
 
 ## Default Behavior:
 Follow ALL phases. Do not skip any phase automatically.
+
+**Even if user says "just fix it" or "just do it":**
+- Still announce proposed changes
+- Still wait for approval
+- Still test after implementation
+- Workflow cannot be bypassed with casual language
 
 ## User-Requested Skips:
 User can say "skip [phase]" or "skip to [phase]"
@@ -196,10 +371,11 @@ If user asks to skip testing:
 However, I can:
 1. Run quick tests only (skip edge cases)
 2. Test critical paths only
-3. Proceed but flag as untested (not recommended)
 
-Which option? (1/2/3)"
+Which option? (1/2)"
 ```
+
+Note: "Proceed untested" is NOT an option. Testing is non-negotiable.
 
 ---
 
@@ -253,7 +429,7 @@ Before ANY git write operation:
 2. List all files affected
 3. Ask: "Do you approve this [commit/push/etc]? (yes/no)"
 4. Wait for explicit "yes" or "approved"
-5. Do NOT proceed on "ok", "sure", or ambiguous responses
+5. Do NOT proceed on "ok", "sure", "hmm", "maybe", or ambiguous responses
 
 **Safe operations (no approval needed):**
 - `git status`

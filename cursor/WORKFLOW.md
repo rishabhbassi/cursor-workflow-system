@@ -37,12 +37,13 @@
 This document defines the **mandatory, gated, phase-based workflow** for all software development in this repository.
 
 **Core Principles:**
-1. **Sequential phases** - No skipping allowed
+1. **Sequential phases** - Follow all phases by default (user CAN request skips - see `.cursorrules`)
 2. **Approval gates** - Human approval required at each gate
 3. **Quality-first** - Each phase must meet standards before proceeding
-4. **Documentation** - Everything must be documented
+4. **Documentation** - Ask user if documentation is needed (don't auto-create for small tasks)
 5. **Confidence-driven** - Only proceed when confidence ≥95%
 6. **Iterative refinement** - Repeat within each phase until quality threshold met
+7. **Testing is mandatory** - Phase 5 can NEVER be skipped
 
 ---
 
@@ -203,9 +204,11 @@ Convert layman, ambiguous, or incomplete user requests into structured, unambigu
 - **AND human explicitly approves to proceed**
 
 ### Gate 1: Human Approval
-**Human must explicitly say:**
-- "Yes, proceed to requirements gathering"
-- "Approved"
+**Human must explicitly say one of:**
+- "yes", "yes proceed", "approved", "proceed", "go ahead", "do it"
+- Any clear affirmative with intent to proceed
+
+**Do NOT proceed on:** "ok", "sure", "hmm", "maybe", or silence.
 - "Continue to Phase 1"
 
 **OR human may say:**
@@ -466,12 +469,12 @@ Before ANY design work, you MUST:
    - Technical debt to address
    - Performance improvements possible
 10. **Document** design decisions:
-    - Record in `docs/decisions/` using template
-    - Explain "why" not just "what"
+   - Record in `docs/decisions/` using template
+   - Explain "why" not just "what"
 11. **Define** implementation sequence:
-    - Step-by-step order
-    - Dependencies between steps
-    - Testing checkpoints
+   - Step-by-step order
+   - Dependencies between steps
+   - Testing checkpoints
     - **Which existing files to modify at each step**
 
 ### Outputs
@@ -1034,30 +1037,30 @@ Shall I proceed with current task? (yes/no)
 
 ### Step 2: Identify Current Phase
 
-- Check for existing documents:
-  - `docs/requirements/` exists → At least Phase 1 done
-  - `docs/research/` exists → At least Phase 2 done
-  - `docs/plans/` exists → At least Phase 3 done
-  - Code exists → At least Phase 4 done
-  - `docs/validation/` exists → At least Phase 5 done
-- Check most recent document timestamp
+   - Check for existing documents:
+     - `docs/requirements/` exists → At least Phase 1 done
+     - `docs/research/` exists → At least Phase 2 done
+     - `docs/plans/` exists → At least Phase 3 done
+     - Code exists → At least Phase 4 done
+     - `docs/validation/` exists → At least Phase 5 done
+   - Check most recent document timestamp
 
 ### Step 3: Determine Agent Role
 
-- If no documents → **Refiner Agent** (Phase 0)
-- If new feature request → **Refiner Agent** (Phase 0)
-- If continuing task → **Agent for next incomplete phase**
+   - If no documents → **Refiner Agent** (Phase 0)
+   - If new feature request → **Refiner Agent** (Phase 0)
+   - If continuing task → **Agent for next incomplete phase**
 
 ### Step 4: Announce Status
 
-```
-Current phase: [Phase Name]
-Acting as: [Agent Role]
-Last action: [What was completed]
-Next action: [What needs to happen]
-
-Shall I proceed? (yes/no)
-```
+   ```
+   Current phase: [Phase Name]
+   Acting as: [Agent Role]
+   Last action: [What was completed]
+   Next action: [What needs to happen]
+   
+   Shall I proceed? (yes/no)
+   ```
 
 ### Step 5: Wait for Explicit Approval
 
