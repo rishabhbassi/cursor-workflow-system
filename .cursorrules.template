@@ -101,6 +101,23 @@ Before writing ANY new code:
 3. Follow existing patterns and conventions
 4. Never duplicate existing functionality
 
+## Phase 6 Version Bump Prompt
+
+At the end of Phase 6 (Release), ALWAYS ask:
+```
+Feature complete! Ready to bump version?
+
+Current: [read from VERSION file or git tags]
+Suggested: [based on change type]
+
+Options:
+1. Yes, bump version (runs auto-version.sh)
+2. No, skip for now
+3. I'll do it manually later
+
+Your choice? (1/2/3)
+```
+
 ## Mid-Session Remote Check
 
 Before starting Phase 4 (Implementation), ALWAYS:
