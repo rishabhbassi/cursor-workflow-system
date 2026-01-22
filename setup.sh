@@ -108,12 +108,33 @@ echo "  - $TARGET_DIR/docs/templates/ (document templates)"
 echo "  - $TARGET_DIR/docs/{requirements,research,plans,...} (output folders)"
 echo "  - $TARGET_DIR/.cursorrules (Cursor configuration)"
 echo ""
-echo -e "${YELLOW}Next steps:${NC}"
-echo "1. Install git hooks: ./cursor/scripts/install-hooks.sh"
-echo "2. Open your project in Cursor"
-echo "3. Start a chat with your feature request"
-echo "4. Follow the workflow phases"
-echo ""
+
+# Prompt to install git hooks
+if [ -d "$TARGET_DIR/.git" ]; then
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${YELLOW}Git repository detected!${NC}"
+    echo ""
+    echo "Git hooks enable:"
+    echo "  • Auto-changelog on git pull"
+    echo "  • Pre-commit checks"
+    echo "  • Branch switch reminders"
+    echo ""
+    read -p "Install git hooks now? (Y/n): " -n 1 -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        echo ""
+        cd "$TARGET_DIR" && ./cursor/scripts/install-hooks.sh
+    else
+        echo -e "${YELLOW}Skipped. Run later: ./cursor/scripts/install-hooks.sh${NC}"
+    fi
+    echo -e "${YELLOW}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+else
+    echo -e "${YELLOW}Note: No .git folder found. Run 'git init' first, then:${NC}"
+    echo "  ./cursor/scripts/install-hooks.sh"
+    echo ""
+fi
+
 echo -e "${YELLOW}Useful scripts:${NC}"
 echo "  - ./cursor/scripts/sync-review.sh    # Check repo changes"
 echo "  - ./cursor/scripts/auto-version.sh   # Bump version"
