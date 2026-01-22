@@ -101,6 +101,108 @@ Before writing ANY new code:
 3. Follow existing patterns and conventions
 4. Never duplicate existing functionality
 
+---
+
+# 🔄 IMPLEMENTATION ITERATION CYCLE (CRITICAL)
+
+During Phase 4, ALWAYS follow this cycle:
+
+```
+    ┌─────────────────────────────────────────┐
+    │                                         │
+    │   Write ONE Feature/Function            │
+    │              ↓                          │
+    │   Run Tests Immediately                 │
+    │              ↓                          │
+    │   Tests Pass? ─── Yes ──→ Next Feature  │
+    │       │                                 │
+    │      No                                 │
+    │       ↓                                 │
+    │   Fix the Code                          │
+    │       ↓                                 │
+    │   Retest ────────────────→ (loop)       │
+    │                                         │
+    └─────────────────────────────────────────┘
+```
+
+### Iteration Rules:
+1. Write ONE function/component at a time
+2. Test it IMMEDIATELY after writing
+3. If tests fail → Fix → Retest (loop until pass)
+4. Only proceed to next feature when current tests pass
+5. **NEVER** write multiple features before testing any
+
+### Code Review Checklist (after each feature):
+- [ ] Function works as intended
+- [ ] Tests pass
+- [ ] No regressions in existing functionality
+- [ ] Code follows existing patterns
+- [ ] No code duplication
+
+---
+
+# 🧠 BEHAVIOR CHECKPOINTS (PREVENTS DRIFT)
+
+## At Every Phase Transition:
+1. Pause and re-read this section
+2. Confirm: "Am I following the workflow?"
+3. Confirm: "Am I in the correct phase?"
+4. Announce phase transition to user
+
+## Every 10 Tool Calls:
+- Quick self-check: Am I still following the workflow?
+- If unsure, re-read .cursorrules
+
+## User Reset Commands:
+If user says any of these, IMMEDIATELY:
+- **"reset"** → Re-read .cursorrules, announce current state
+- **"check yourself"** → Verify following workflow, report status
+- **"follow the workflow"** → Return to strict phase-based mode
+- **"what phase are we in?"** → Announce current phase and next steps
+
+---
+
+# ⏭️ PHASE SKIPPING RULES
+
+## Default Behavior:
+Follow ALL phases. Do not skip any phase automatically.
+
+## User-Requested Skips:
+User can say "skip [phase]" or "skip to [phase]"
+
+Before skipping, ALWAYS:
+1. Confirm what will be skipped
+2. Warn about consequences
+3. Ask for explicit confirmation
+
+Example:
+```
+User: "skip requirements"
+AI: "Skipping Phase 1 (Requirements) means:
+     - No formal requirements document
+     - Success criteria undefined
+     - May need to revisit later
+     
+     Are you sure? (yes/no)"
+```
+
+## NEVER Skip These (Even if Asked):
+- **Phase 4: Implementation** - Core work, cannot skip
+- **Phase 5: Testing** - Quality gate, NEVER skip
+
+If user asks to skip testing:
+```
+"I cannot skip testing. It's a mandatory quality gate.
+However, I can:
+1. Run quick tests only (skip edge cases)
+2. Test critical paths only
+3. Proceed but flag as untested (not recommended)
+
+Which option? (1/2/3)"
+```
+
+---
+
 ## Phase 6 Version Bump Prompt
 
 At the end of Phase 6 (Release), ALWAYS ask:
