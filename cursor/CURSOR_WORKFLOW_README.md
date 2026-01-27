@@ -853,6 +853,61 @@ Would you like me to create a GitHub release draft? (yes/no)
 
 ---
 
+## Subagents (Cursor 2.4+)
+
+The workflow system includes **5 specialized subagents** that work automatically in the background to improve quality and catch issues early.
+
+### What are Subagents?
+
+Subagents are specialized AI assistants that run in parallel with their own context. They focus on specific tasks like quality review, security, or reasoning validation.
+
+### Available Subagents
+
+1. **Critique Subagent** (`critique.md`)
+   - **Purpose:** Quality review with ≥95% threshold
+   - **When:** After every deliverable (code, docs, plans)
+   - **What it does:** Reviews output, scores 0-100%, provides feedback
+   - **Runs:** Automatically in background during all phases
+
+2. **Reasoning Validator** (`reasoning-validator.md`) ⭐ **MOST CRITICAL**
+   - **Purpose:** Validates reasoning BEFORE actions
+   - **When:** Before every code edit, decision, or phase transition
+   - **What it does:** Questions assumptions, checks logic, validates approach
+   - **Runs:** On-demand before actions (uses o3 model)
+
+3. **Prompt Refiner** (`prompt-refiner.md`)
+   - **Purpose:** Refines vague/incomplete prompts
+   - **When:** Phase 0, continuously during prompt refinement
+   - **What it does:** Self-critiques prompts until ≥95% confidence
+   - **Runs:** Continuously in background during Phase 0
+
+4. **Documentation Subagent** (`documentation.md`)
+   - **Purpose:** Creates code documentation (opt-in only)
+   - **When:** Only when you explicitly request it, or for releases
+   - **What it does:** Asks which docs you need (API docs? Code docs? README?)
+   - **Runs:** On-demand when requested (does NOT document workflow deliverables)
+
+5. **Security Subagent** (`security.md`)
+   - **Purpose:** Security-focused code review
+   - **When:** Phase 3 (planning), Phase 4 (implementation), Phase 5 (validation)
+   - **What it does:** Checks for vulnerabilities, security issues
+   - **Runs:** Continuously in background during planning/implementation
+
+### How Subagents Work
+
+- **Automatic:** Most subagents run automatically when needed
+- **Parallel:** They work in parallel, not blocking your main workflow
+- **Background:** They analyze work as it progresses
+- **Quality Gates:** They ensure quality before proceeding
+
+### You Don't Need to Do Anything
+
+Subagents work automatically! You'll see their feedback in Cursor's responses, but you don't need to manually invoke them.
+
+**Exception:** Documentation subagent will **ask you** which specific docs you need before creating anything.
+
+---
+
 ## How to Give Approvals
 
 ### Explicit Approval
