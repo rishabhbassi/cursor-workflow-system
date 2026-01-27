@@ -90,6 +90,20 @@ elif [ -f "$SCRIPT_DIR/../.cursorrules" ]; then
     cp "$SCRIPT_DIR/../.cursorrules" "$TARGET_DIR/.cursorrules"
 fi
 
+# Copy subagents (.cursor/agents/)
+echo -e "${YELLOW}Copying subagents...${NC}"
+if [ -d "$SCRIPT_DIR/.cursor/agents" ]; then
+    mkdir -p "$TARGET_DIR/.cursor/agents"
+    cp "$SCRIPT_DIR/.cursor/agents/"*.md "$TARGET_DIR/.cursor/agents/" 2>/dev/null || true
+    echo -e "${GREEN}✅ Copied $(ls -1 "$TARGET_DIR/.cursor/agents/"*.md 2>/dev/null | wc -l | tr -d ' ') subagent files${NC}"
+elif [ -d "$SCRIPT_DIR/../.cursor/agents" ]; then
+    mkdir -p "$TARGET_DIR/.cursor/agents"
+    cp "$SCRIPT_DIR/../.cursor/agents/"*.md "$TARGET_DIR/.cursor/agents/" 2>/dev/null || true
+    echo -e "${GREEN}✅ Copied $(ls -1 "$TARGET_DIR/.cursor/agents/"*.md 2>/dev/null | wc -l | tr -d ' ') subagent files${NC}"
+else
+    echo -e "${YELLOW}Warning: Subagents not found, skipping...${NC}"
+fi
+
 # Update project name in .cursorrules
 PROJECT_NAME=$(basename "$TARGET_DIR")
 if [ -f "$TARGET_DIR/.cursorrules" ]; then
@@ -102,6 +116,7 @@ echo -e "${GREEN}✅ Setup complete!${NC}"
 echo ""
 echo "Files created:"
 echo "  - $TARGET_DIR/cursor/ (workflow files)"
+echo "  - $TARGET_DIR/.cursor/agents/ (subagents - Cursor 2.4+)"
 echo "  - $TARGET_DIR/cursor/scripts/ (utility scripts)"
 echo "  - $TARGET_DIR/cursor/hooks/ (git hooks)"
 echo "  - $TARGET_DIR/docs/templates/ (document templates)"

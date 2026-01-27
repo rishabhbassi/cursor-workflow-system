@@ -34,10 +34,15 @@ git submodule add https://github.com/YOUR-ORG/cursor-workflow-system.git cursor
 # Copy the .cursorrules to project root
 cp cursor/.cursorrules.template .cursorrules
 
+# Copy subagents (Cursor 2.4+)
+cp -r cursor/.cursor .cursor
+
 # Commit the changes
-git add .gitmodules cursor .cursorrules
-git commit -m "Add Cursor workflow system"
+git add .gitmodules cursor .cursorrules .cursor
+git commit -m "Add Cursor workflow system with subagents"
 ```
+
+**Note:** The `.cursor/agents/` directory contains 5 subagents that are automatically used by the workflow.
 
 **For team members cloning your project:**
 ```bash
@@ -66,12 +71,15 @@ git clone https://github.com/YOUR-ORG/cursor-workflow-system.git temp-workflow
 
 # Copy to your project
 cp -r temp-workflow/cursor your-project/
+cp -r temp-workflow/.cursor your-project/  # Subagents (Cursor 2.4+)
 cp -r temp-workflow/docs/templates your-project/docs/
 cp temp-workflow/.cursorrules.template your-project/.cursorrules
 
 # Clean up
 rm -rf temp-workflow
 ```
+
+**Note:** Don't forget to copy the `.cursor/agents/` directory - it contains the 5 subagents.
 
 ---
 
