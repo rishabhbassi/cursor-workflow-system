@@ -24,10 +24,11 @@
 4. [Step-by-Step Walkthrough](#step-by-step-walkthrough)
 5. [What to Expect at Each Phase](#what-to-expect-at-each-phase)
 6. [How to Give Approvals](#how-to-give-approvals)
-7. [Common Scenarios](#common-scenarios)
-8. [System Limitations](#system-limitations)
-9. [Troubleshooting](#troubleshooting)
-10. [FAQ](#faq)
+7. [Subagents (Cursor 2.4+)](#subagents-cursor-24)
+8. [Common Scenarios](#common-scenarios)
+9. [System Limitations](#system-limitations)
+10. [Troubleshooting](#troubleshooting)
+11. [FAQ](#faq)
 
 ---
 
