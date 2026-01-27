@@ -423,6 +423,15 @@ The workflow system includes 5 specialized subagents that work in parallel to im
 
 Subagents are located in `.cursor/agents/` and are automatically used by the workflow. See `.cursorrules.template` for usage instructions.
 
+### 📁 Subagents Organization
+
+The system supports multiple subagent approaches with easy switching:
+
+- **Current Approach:** Native Subagents (`.cursor/agents/` - Active)
+- **Old Approaches:** Archived in `cursor/subagents/archive/` (for reference)
+
+**To switch approaches:** See `cursor/subagents/SWITCHING_GUIDE.md`
+
 ---
 
 ## 🆘 Support
