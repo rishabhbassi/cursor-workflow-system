@@ -90,7 +90,15 @@ cursor-workflow-system/
 │   ├── AGENTS.md               # Agent roles & responsibilities
 │   ├── WORKFLOW.md             # Phase definitions & processes
 │   ├── PROMPT_REFINEMENT.md    # Phase 0 detailed guide
-│   └── CURSOR_WORKFLOW_README.md  # User guide with examples
+│   ├── CURSOR_WORKFLOW_README.md  # User guide with examples
+│   └── subagents/              # Subagents organization
+│       ├── README.md           # Subagents overview
+│       ├── SWITCHING_GUIDE.md  # How to switch approaches
+│       ├── .subagents-config.md # Configuration file
+│       ├── current/            # Current approach (active)
+│       │   └── README.md       # Native subagents docs
+│       └── archive/            # Old approaches (reference)
+│           └── README.md       # Archive index
 ├── docs/
 │   └── templates/              # Document templates
 │       ├── changelog.md
