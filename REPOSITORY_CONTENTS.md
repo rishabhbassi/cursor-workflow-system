@@ -121,8 +121,8 @@
 | Templates | 8 | ✅ Complete |
 | Scripts | 4 | ✅ Complete |
 | Hooks | 2 | ✅ Complete |
-| Root Files | 4 | ✅ Complete |
-| **TOTAL** | **34** | ✅ **Complete** |
+| Root Files | 5 | ✅ Complete |
+| **TOTAL** | **35** | ✅ **Complete** |
 
 ---
 
