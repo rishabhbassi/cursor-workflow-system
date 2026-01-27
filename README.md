@@ -14,6 +14,7 @@ A structured, phase-based workflow system that ensures high-quality software dev
 - ✅ **Confidence Threshold:** ≥95% confidence before proceeding
 - ✅ **Codebase-Aware:** Mandatory analysis before writing code
 - ✅ **Iteration Cycles:** Write → Test → Fix → Repeat
+- ✅ **Subagents Support:** Specialized AI assistants for quality, security, reasoning validation, and more (Cursor 2.4+)
 - ✅ **Sync Review:** Auto-detect and summarize repo changes
 - ✅ **Auto-Versioning:** Semantic versioning based on commits
 - ✅ **Git Hooks:** Pre-commit changelog enforcement
@@ -78,6 +79,13 @@ rm -rf temp-workflow
 
 ```
 cursor-workflow-system/
+├── .cursor/                     # Subagents (Cursor 2.4+)
+│   └── agents/                 # Custom subagent definitions
+│       ├── critique.md         # Quality review subagent
+│       ├── reasoning-validator.md  # Pre-action validation subagent
+│       ├── prompt-refiner.md   # Prompt refinement subagent
+│       ├── documentation.md    # Documentation subagent (opt-in)
+│       └── security.md         # Security review subagent
 ├── cursor/                      # Core workflow files
 │   ├── AGENTS.md               # Agent roles & responsibilities
 │   ├── WORKFLOW.md             # Phase definitions & processes
@@ -202,8 +210,9 @@ For auto-detection, use these prefixes:
    ```bash
    mkdir -p docs/{requirements,research,plans,decisions,validation,release_notes,code_documentation,frontend}
    ```
-4. **Start a Cursor chat** with your feature request
-5. **Follow the workflow** - Cursor will guide you through phases
+4. **Subagents are included** - The `.cursor/agents/` directory contains 5 specialized subagents ready to use (Cursor 2.4+)
+5. **Start a Cursor chat** with your feature request
+6. **Follow the workflow** - Cursor will guide you through phases
 
 ---
 
@@ -402,10 +411,25 @@ MIT License - Use freely in your projects.
 
 ---
 
+## 🤖 Subagents (Cursor 2.4+)
+
+The workflow system includes 5 specialized subagents that work in parallel to improve quality:
+
+1. **Critique Subagent** - Quality review with ≥95% threshold
+2. **Reasoning Validator** - Pre-action validation using o3 model
+3. **Prompt Refiner** - Refines vague prompts in Phase 0
+4. **Documentation Subagent** - Opt-in code documentation (asks which docs needed)
+5. **Security Subagent** - Security-focused code review
+
+Subagents are located in `.cursor/agents/` and are automatically used by the workflow. See `.cursorrules.template` for usage instructions.
+
+---
+
 ## 🆘 Support
 
 - Read `cursor/CURSOR_WORKFLOW_README.md` for detailed usage guide
 - Check `cursor/WORKFLOW.md` for phase-specific instructions
 - Review `cursor/AGENTS.md` for agent capabilities
+- Subagents are documented in `.cursor/agents/` directory
 
 
