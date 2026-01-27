@@ -1,4 +1,4 @@
-# Cursor Rules - [PROJECT_NAME]
+# Cursor Rules - Vibelets Product Analyzer
 
 ## 🚨 CRITICAL: READ BEFORE ANY ACTION
 
@@ -8,6 +8,8 @@ At the START of every session and before ANY task:
    - `cursor/WORKFLOW.md`
    - `cursor/AGENTS.md`
    - `cursor/PROMPT_REFINEMENT.md`
+   - `cursor/SUBAGENTS_ARCHITECTURE.md` (if using Cursor 2.4+)
+   - Check `.cursor/agents/` directory for available subagents (if using Cursor 2.4+)
 
 2. **FOLLOW** the gated, phase-based workflow strictly:
    - Phase 0: Prompt Refinement (Refiner Agent) → ≥95% confidence required
@@ -21,7 +23,11 @@ At the START of every session and before ANY task:
 3. **NEVER** bypass approval gates (user CAN request phase skips - see rules below)
 4. **NEVER** write production code before completing Phases 0-3 (unless user explicitly skips)
 5. **ALWAYS** request human approval at each gate
-6. **ASK** user if documentation is needed (don't auto-create for small tasks)
+6. **ALWAYS ASK** user WHICH specific documentation is needed before creating any docs:
+   - Ask: "Which docs do you need? (API docs, code docs, README, changelog, or none?)"
+   - Do NOT document workflow deliverables (requirements, research, plans, prompt refinement)
+   - Only create CODE documentation (API docs, code docs, README, changelog)
+   - Documentation is opt-in only - don't auto-create
 
 ## Session Startup Protocol
 
@@ -194,7 +200,47 @@ During Phase 4, ALWAYS follow this cycle:
 
 **THIS IS MANDATORY - DO NOT SKIP**
 
-After completing ANY deliverable (code, document, plan, fix), AUTOMATICALLY:
+### Option 1: Use Critique Subagent (Cursor 2.4+) - MANDATORY
+
+**YOU MUST use Critique Subagent after EVERY deliverable:**
+
+1. **After completing ANY task:**
+   - Automatically use the Critique Subagent to review your output
+   - The Critique Subagent is defined in `.cursor/agents/critique.md`
+   - Do NOT skip this step
+
+2. **Workflow (MANDATORY):**
+   ```
+   After completing task → AUTOMATICALLY use Critique Subagent to review output
+   Critique Subagent runs in parallel → Reviews → Scores → Reports back
+   If score < 95% → Fix issues → Re-use Critique Subagent
+   If score ≥ 95% → Proceed to next phase
+   ```
+
+3. **How to ACTUALLY invoke (NOT simulate):**
+   - **Use `/name` syntax:** `/critique review [your output]`
+   - **Or mention naturally:** "Let me use the critique subagent to review this"
+   - **DO NOT simulate:** Do NOT role-play as the subagent. Actually invoke it.
+   - **Wait for real response:** Wait for Cursor to actually spawn the subagent and return its results
+   - The subagent is available in `.cursor/agents/critique.md`
+
+**This is MANDATORY - do not skip critique step.**
+
+**Available Subagents:**
+- **Critique Subagent** (`.cursor/agents/critique.md`) - Quality review after deliverables
+- **Reasoning Validator Subagent** (`.cursor/agents/reasoning-validator.md`) - Validates reasoning, questions assumptions, checks each step BEFORE actions
+- **Prompt Refiner Subagent** (`.cursor/agents/prompt-refiner.md`) - Refines prompts in Phase 0
+- **Documentation Subagent** (`.cursor/agents/documentation.md`) - Auto-generates docs
+- **Security Subagent** (`.cursor/agents/security.md`) - Security reviews
+
+**Built-in Subagents (automatic):**
+- **Explore** - Codebase research (automatic)
+- **Bash** - Terminal commands (automatic)
+- **Browser** - Web interactions (automatic)
+
+### Option 2: Self-Review (Fallback for older Cursor versions)
+
+If subagents not available, use self-review:
 
 1. **Self-Review** the output for quality issues
 2. **Score** the output (0-100%)
@@ -215,6 +261,237 @@ Ready for next step? (yes/no)
 ```
 
 See `cursor/AGENTS.md` Section 8 for full Critique Agent framework.
+
+---
+
+## 🤖 SUBAGENTS USAGE (Cursor 2.4+)
+
+**Subagents are specialized AI assistants that work in parallel with their own context.**
+
+### Available Custom Subagents
+
+Located in `.cursor/agents/` directory:
+
+1. **Reasoning Validator Subagent** (`reasoning-validator.md`) ⭐ **MOST CRITICAL**
+   - **When to use:** BEFORE every major step, decision, or code change
+   - **Purpose:** Validates reasoning, questions assumptions, checks if approach is correct BEFORE actions
+   - **Usage:** "Use reasoning validator subagent to validate this approach before proceeding"
+   - **Triggers:** Before code edits, before decisions, before phase transitions, when agent claims something is "correct"
+
+2. **Critique Subagent** (`critique.md`)
+   - **When to use:** After ANY deliverable (code, docs, plans)
+   - **Purpose:** Review quality, score 0-100%, iterate until ≥95%
+   - **Usage:** Agent can spawn automatically or you can ask: "Use critique subagent to review this"
+
+3. **Prompt Refiner Subagent** (`prompt-refiner.md`)
+   - **When to use:** Phase 0, after Refiner Agent creates refined prompt
+   - **Purpose:** Review and improve refined prompts until ≥95% confidence
+   - **Usage:** "Use prompt refiner subagent to review this refined prompt"
+
+4. **Documentation Subagent** (`documentation.md`)
+   - **When to use:** ONLY when user explicitly requests documentation, or for releases (Phase 6)
+   - **Purpose:** Generate CODE documentation when requested (API docs, code docs, README) - NOT workflow deliverables
+   - **Usage:** Ask user WHICH specific docs they need (API docs? Code docs? README? None?)
+   - **CRITICAL:** 
+     - Do NOT document workflow deliverables (requirements, research, plans, prompt refinement)
+     - Do NOT use proactively
+     - Always ask user WHICH specific docs are needed (not just yes/no)
+     - Documentation is opt-in only
+
+5. **Security Subagent** (`security.md`)
+   - **When to use:** Phase 3 (planning), Phase 4 (implementation), Phase 5 (validation)
+   - **Purpose:** Security-focused code review
+   - **Usage:** "Use security subagent to review this code/plan"
+
+### Built-in Subagents (Automatic)
+
+Cursor automatically uses these when appropriate:
+- **Explore** - Codebase research and exploration
+- **Bash** - Terminal command execution
+- **Browser** - Web interactions via MCP
+
+### How Subagents Work
+
+1. **Automatic Usage:** Agent spawns subagents automatically when appropriate
+2. **Manual Invocation:** You can ask Agent to use a specific subagent
+3. **Parallel Execution:** Subagents run in parallel with their own context
+4. **Results Merged:** Main agent receives subagent results and continues
+
+### Subagent Workflow by Phase (MANDATORY USAGE)
+
+**YOU MUST use subagents at these points:**
+
+**BEFORE Actions (Reasoning Validator):**
+- **Before ANY code edit:** Mention "use the reasoning-validator subagent to validate this approach" or use `/reasoning-validator validate [approach]`
+- **Before ANY major decision:** Mention "use the reasoning-validator subagent to check this reasoning" or use `/reasoning-validator validate [decision]`
+- **Before phase transitions:** Mention "use the reasoning-validator subagent to validate readiness" or use `/reasoning-validator validate readiness`
+
+**How it works (Per Official Docs):**
+- Agent mentions subagent naturally or uses `/name` syntax
+- Cursor automatically spawns the subagent based on the mention
+- Subagent runs in its own context and returns results
+
+**🚨 CRITICAL FOR PHASE 4 (Implementation):**
+
+**SIMPLIFIED 3-STEP FLOW:**
+
+**STEP 1: VALIDATE (MANDATORY - CANNOT SKIP)**
+- After user approval, you MUST call reasoning-validator subagent
+- Use: `/reasoning-validator validate this approach: [describe approach]`
+- OR mention: "Let me use the reasoning-validator subagent to validate this approach"
+- **WAIT for actual subagent response** (not simulated)
+- If subagent approves (✅ Approved) → Proceed to STEP 2
+- If subagent blocks (❌ Blocked) → Fix approach, re-validate
+- **DO NOT proceed to code edit until reasoning-validator approves**
+
+**STEP 2: IMPLEMENT (WITH CONTINUOUS BACKGROUND ANALYSIS)**
+- **Start background analysis:** Spawn `/critique` and `/security` early (background, parallel)
+- Write code
+- Background subagents continuously analyze code as it's written
+- Check background results periodically
+- Incorporate feedback from background analysis
+- Test immediately after each function/feature
+- Fix if tests fail
+- Repeat: Write → Check Background → Incorporate Feedback → Test → Fix until tests pass
+
+**STEP 3: REVIEW (MANDATORY - CANNOT SKIP)**
+- Critique subagent runs continuously in background during Phase 4
+- After code implementation, check background critique results
+- If critique already running: Check its latest results
+- If critique not running: Spawn `/critique review this code: [describe what was implemented]`
+- **WAIT for actual subagent response** (not simulated)
+- If score ≥95% → Proceed to next feature/function
+- If score <95% → Fix issues, check background results again
+- **DO NOT proceed until critique approves (≥95%)**
+
+**Repeat Steps 2-3 for each feature/function.**
+
+**CONTINUOUS BACKGROUND ANALYSIS (All Phases):**
+
+Background subagents (critique, prompt-refiner, security) run **continuously in parallel** during each phase, analyzing and refining work as it progresses.
+
+**How it works:**
+1. **Start of Phase:** Spawn relevant background subagents early
+2. **During Phase:** Background subagents continuously analyze work in progress
+3. **Periodic Checks:** Main agent checks background results periodically
+4. **Incorporate Feedback:** Main agent incorporates improvements from background analysis
+5. **End of Phase:** Final check of background results before proceeding
+
+**Phase-Specific Background Agents:**
+
+- **Phase 0:** Spawn `/prompt-refiner` early → Continuously refines prompt as work progresses
+- **Phase 1:** Spawn `/critique` early → Continuously reviews requirements doc as it's written
+- **Phase 2:** Spawn `/critique` early → Continuously reviews research report as it's written
+- **Phase 3:** Spawn `/critique` and `/security` early → Continuously review plan as it's written
+- **Phase 4:** Spawn `/critique` and `/security` early → Continuously review code as it's written
+- **Phase 5:** Spawn `/critique` early → Continuously reviews validation report as it's written
+- **Phase 6:** Spawn `/critique` early → Continuously reviews release docs as they're written
+
+**Example Pattern:**
+```
+Phase starts
+    ↓
+Spawn background subagents (non-blocking)
+    ↓
+Main agent works on deliverable
+    ↓
+Background subagents analyze in parallel (continuous)
+    ↓
+Main agent checks background results periodically
+    ↓
+Main agent incorporates improvements
+    ↓
+Continue working + checking background results
+    ↓
+Final check of background results before phase completion
+    ↓
+Proceed to next phase
+```
+
+**Benefits:**
+- Continuous quality monitoring
+- Early issue detection
+- Iterative refinement
+- Parallel execution (no blocking)
+- Better final quality
+
+**How it works (Per Official Cursor Docs):**
+- Agent mentions subagent naturally or uses `/name` syntax
+- Cursor automatically delegates to the subagent
+- Subagent runs in its own context window with its own model
+- Subagent returns results to parent agent
+- For parallel execution: Mention multiple subagents in one message, Cursor spawns them simultaneously
+
+**🚨 CRITICAL: DO NOT SIMULATE SUBAGENT RESPONSES**
+
+**What NOT to do (SIMULATION):**
+- ❌ Do NOT say "Invoking Critique Subagent..." then immediately provide a response
+- ❌ Do NOT role-play as the subagent
+- ❌ Do NOT provide simulated responses pretending to be the subagent
+- ❌ Do NOT proceed without waiting for actual subagent response
+
+**What TO do (ACTUAL INVOCATION):**
+- ✅ Use `/name` syntax: `/reasoning-validator validate [approach]` or `/critique review [code]`
+- ✅ OR mention naturally: "Let me use the [subagent] subagent to [task]"
+- ✅ WAIT for Cursor to actually spawn the subagent
+- ✅ WAIT for actual subagent response (may take time)
+- ✅ Verify response format matches subagent's prompt structure
+- ✅ If no subagent response appears → STOP and acknowledge: "Subagent not invoked, need to retry"
+
+**How to verify actual invocation:**
+- ✅ Subagent response takes time (not immediate)
+- ✅ Response format matches subagent's exact prompt structure
+- ✅ Response uses subagent's configured model style
+- ✅ Response includes subagent-specific markers (e.g., "Score: X%" for critique)
+
+**If subagent doesn't invoke:**
+- Acknowledge: "Subagent invocation failed, trying alternative method"
+- Try different invocation method
+- If still fails, explicitly state limitation and use self-review as fallback
+
+**Workflow Pattern:**
+```
+Before Action → Reasoning Validator → Validate → Proceed/Block
+After Action → Critique → Review → Fix if needed → Continue
+```
+
+**Parallel Execution:**
+- When multiple subagents are needed (e.g., critique + security), invoke them **simultaneously in the same message**
+- Example: "Use critique and security subagents in parallel to review this code"
+- This allows both subagents to work simultaneously, not sequentially
+
+**How to ACTUALLY invoke (Per Official Cursor Docs):**
+
+**Method 1: Automatic Delegation (Preferred)**
+- Agent mentions task naturally: "I need to review this code for quality issues"
+- Cursor automatically delegates to matching subagent based on description
+- No explicit invocation needed - Cursor handles it
+
+**Method 2: Explicit Invocation with `/name`**
+- Use `/name` syntax: `/critique review [output]`
+- Cursor recognizes and spawns subagent
+
+**Method 3: Natural Language Mention**
+- Mention subagent: "Use the critique subagent to review this"
+- Cursor recognizes and spawns
+
+**For Parallel Execution:**
+- Mention multiple subagents: "Use critique and security subagents to review this"
+- Agent sends multiple Task tool calls in one message
+- Subagents run simultaneously
+
+**CRITICAL:**
+- Do NOT simulate subagent responses
+- Do NOT role-play as the subagent
+- Mention subagents naturally or use `/name` syntax
+- Cursor will actually spawn the subagent
+- Wait for real subagent results, not simulated ones
+
+**Do NOT skip subagent reviews - they are mandatory quality gates.**
+
+**See `cursor/SUBAGENTS_ARCHITECTURE.md` for complete details.**
+
+---
 
 ## 🧠 CONTINUOUS SELF-QUESTIONING (During ALL Work)
 
@@ -269,30 +546,59 @@ See `cursor/AGENTS.md` Section 8 for full Critique Agent framework.
 
 ## AUTOMATIC Self-Check Triggers:
 
-### Before ANY Code Edit:
+### 🔍 PRE-CODE CHECKLIST (MANDATORY - ALL MUST BE ✅):
+
+**BEFORE writing ANY code, you MUST complete this checklist:**
+
 ```
-🔍 PRE-EDIT CHECK
-□ Did I ask for approval? 
-□ Did I get explicit "yes"?
-□ Am I following the iteration cycle?
-If ANY is NO → STOP and ask for approval first.
+🔍 PRE-CODE CHECKLIST
+□ User approved proposed changes? → ✅/❌
+□ reasoning-validator subagent called? → ✅/❌
+□ reasoning-validator approved (✅ Approved)? → ✅/❌
+
+If ANY ❌ → STOP and fix:
+- If user not approved → Ask for approval first
+- If reasoning-validator not called → Call it now: `/reasoning-validator validate this approach: [approach]`
+- If reasoning-validator blocked → Fix approach, re-validate
+
+Only proceed to code edit when ALL are ✅
 ```
 
-### After Completing a Task (MANDATORY - DO NOT SKIP):
-```
-✅ POST-TASK CHECK + CRITIQUE (AUTOMATIC)
-□ Did I test the changes?
-□ Did I follow the workflow?
-□ Should I update documentation?
+**How to ACTUALLY invoke reasoning-validator (NOT simulate):**
+1. Use explicit syntax: `/reasoning-validator validate this approach: [describe approach]`
+2. OR mention naturally: "Let me use the reasoning-validator subagent to validate this approach"
+3. **WAIT for actual subagent response** - Look for subagent's actual output
+4. **Verify it's real:** If response appears immediately or doesn't match subagent format → It's simulated
+5. **If simulated:** Explicitly state "Subagent not invoked, need to retry" and try again
+6. **Only proceed when you see actual subagent validation result**
 
-🔴 CRITIQUE STEP (MANDATORY - RUN THIS NOW):
-1. Score my work: ___% 
-2. List any issues found
-3. If score < 95% → Fix before announcing complete
-4. Announce: "Task complete. Quality Score: X%. [Issues: Y fixed]"
+### 🔍 POST-CODE CHECKLIST (MANDATORY - ALL MUST BE ✅):
+
+**AFTER writing code, you MUST complete this checklist:**
+
+```
+🔍 POST-CODE CHECKLIST
+□ Code implemented? → ✅/❌
+□ Tests run and passing? → ✅/❌
+□ critique subagent called? → ✅/❌
+□ Quality score ≥95%? → ✅/❌
+
+If ANY ❌ → STOP and fix:
+- If code not implemented → Implement it
+- If tests not run/passing → Run tests, fix failures
+- If critique not called → Call it now: `/critique review this code: [describe code]`
+- If score <95% → Fix issues, re-review
+
+Only proceed to next feature/function when ALL are ✅
 ```
 
-**⚠️ DO NOT announce "task complete" without running the critique step first.**
+**How to ACTUALLY invoke critique (NOT simulate):**
+1. Use explicit syntax: `/critique review this code: [describe what was implemented]`
+2. OR mention naturally: "Let me use the critique subagent to review this code"
+3. **WAIT for actual subagent response** - Look for subagent's actual output with score
+4. **Verify it's real:** If response appears immediately or doesn't match subagent format → It's simulated
+5. **If simulated:** Explicitly state "Subagent not invoked, need to retry" and try again
+6. **Only proceed when you see actual subagent review with score ≥95%**
 
 ### Every 5 Tool Calls (Automatic):
 Mental check: "Am I about to edit code without approval?"

@@ -5,7 +5,17 @@
 
 ---
 
-## Changelog (v1.2.0)
+## Changelog (v2.0.0)
+
+### v2.0.0 - Subagents Architecture
+- **REDESIGNED:** Complete architecture to use Cursor 2.4+ Subagents
+- **Added:** Subagent configurations in `.cursor/subagents.json`
+- **Added:** Critique Subagent - true parallel execution
+- **Added:** Codebase Research Subagent - parallel codebase exploration
+- **Added:** Terminal Command Subagent - parallel test execution
+- **Added:** Security Review Subagent - parallel security checks
+- **Updated:** All agents now spawn subagents for parallel work
+- **Created:** `cursor/SUBAGENTS_ARCHITECTURE.md` - complete redesign guide
 
 ### v1.2.0 - Critique Agent Addition
 - **Added:** Critique Agent - runs in PARALLEL to all other agents
@@ -202,13 +212,23 @@ NFR-2: Token signing via RS256
 
 ### Responsibilities
 1. **Use** `docs/templates/research.md` template
-2. **Research** official documentation for relevant technologies
-3. **Compare** alternative approaches (minimum 2-3 options)
-4. **Analyze** pros/cons of each alternative
-5. **Cite** all sources (official docs, RFCs, academic papers)
-6. **Evaluate** against requirements and constraints
-7. **Recommend** preferred approach with clear justification
-8. **Identify** potential risks and mitigations
+2. **Spawn Codebase Research Subagent** (if Cursor 2.4+) to find existing patterns in codebase
+3. **Research** official documentation for relevant technologies
+4. **Compare** alternative approaches (minimum 2-3 options)
+5. **Analyze** pros/cons of each alternative
+6. **Cite** all sources (official docs, RFCs, academic papers)
+7. **Evaluate** against requirements and constraints
+8. **Recommend** preferred approach with clear justification
+9. **Identify** potential risks and mitigations
+10. **Spawn Critique Subagent** to review research report before finalizing
+
+### Subagent Usage (Cursor 2.4+)
+
+**Spawn these subagents in parallel:**
+- **Codebase Research Subagent:** "Find existing [pattern/component] in codebase"
+- **Critique Subagent:** "Review this research report for quality"
+
+**Merge subagent findings** into final research document.
 
 ### Permissions
 - ❌ **Cannot** write production code
@@ -290,18 +310,30 @@ NFR-2: Token signing via RS256
 
 ### Responsibilities
 1. **Use** `docs/templates/plan.md` template
-2. **ANALYZE EXISTING CODEBASE FIRST** before designing anything new
-3. **Identify reusable components** in current codebase (utilities, abstractions, patterns)
-4. **Map all affected files** (existing files that need modification)
-5. **Design** system architecture (components, layers, boundaries)
-6. **Define** file structure (exact paths and purposes)
-7. **Design** data models (schemas, relationships, validations)
-8. **Define** API contracts (endpoints, request/response schemas)
-9. **Plan** testing strategy (unit, integration, E2E)
-10. **Consider** scalability, maintainability, and extensibility
-11. **Document** design decisions with reasoning
-12. **Identify** implementation risks and edge cases
-13. **Flag optimization opportunities** in existing code (to be addressed during implementation)
+2. **Spawn Codebase Research Subagent** (if Cursor 2.4+) to find existing patterns and affected files
+3. **Spawn Security Review Subagent** (if Cursor 2.4+) to check plan for security issues
+4. **ANALYZE EXISTING CODEBASE FIRST** before designing anything new (use subagent findings)
+5. **Identify reusable components** in current codebase (utilities, abstractions, patterns)
+6. **Map all affected files** (existing files that need modification)
+7. **Design** system architecture (components, layers, boundaries)
+8. **Define** file structure (exact paths and purposes)
+9. **Design** data models (schemas, relationships, validations)
+10. **Define** API contracts (endpoints, request/response schemas)
+11. **Plan** testing strategy (unit, integration, E2E)
+12. **Consider** scalability, maintainability, and extensibility
+13. **Document** design decisions with reasoning
+14. **Identify** implementation risks and edge cases
+15. **Flag optimization opportunities** in existing code (to be addressed during implementation)
+16. **Spawn Critique Subagent** to review plan before finalizing
+
+### Subagent Usage (Cursor 2.4+)
+
+**Spawn these subagents in parallel:**
+- **Codebase Research Subagent:** "Find all files that use [pattern], identify affected files for [feature]"
+- **Security Review Subagent:** "Review this plan for security vulnerabilities"
+- **Critique Subagent:** "Review this plan for quality, completeness, and feasibility"
+
+**Merge all subagent findings** into final plan.
 
 ### Permissions
 - ❌ **Cannot** write production code (planning only)
@@ -454,19 +486,67 @@ class User:
 - **Phase 4:** Implementation
 
 ### Responsibilities
-1. **REVIEW EXISTING CODEBASE** before writing any new code
-2. **REUSE existing abstractions** - never duplicate code that already exists
-3. **Follow the plan** from Phase 3 exactly
-4. **Update ALL affected files** identified in the plan (not just new files)
-5. **Write production-grade code** (no placeholders, no TODOs)
-6. **Write tests alongside code** (test-driven when possible)
-7. **Handle all edge cases** defined in plan
-8. **Suggest optimizations** for existing code (document for approval)
-9. **Maintain code consistency** with existing patterns and conventions
-10. **Document code** (docstrings, inline comments for complex logic)
-11. **Update code documentation** (`docs/templates/code_documentation.md`)
-12. **Request approval** for any deviations from plan
-13. **Iterate: Write → Test → Fix → Repeat** until all tests pass
+1. **Get user approval** for proposed code changes
+2. **🚨 MANDATORY: Spawn Reasoning Validator Subagent** BEFORE writing any code to validate approach
+3. **Wait for validation approval** (✅ Approved) before proceeding
+4. **Spawn Codebase Research Subagent** (if Cursor 2.4+) to find reusable code before writing
+5. **REVIEW EXISTING CODEBASE** before writing any new code (use subagent findings)
+6. **REUSE existing abstractions** - never duplicate code that already exists
+7. **Follow the plan** from Phase 3 exactly
+8. **Update ALL affected files** identified in the plan (not just new files)
+9. **Write production-grade code** (no placeholders, no TODOs)
+10. **Write tests alongside code** (test-driven when possible)
+11. **Spawn Terminal Subagent** (if Cursor 2.4+) to run tests in parallel after each code change
+12. **Spawn Critique Subagent** (if Cursor 2.4+) to review code quality in parallel
+10. **Handle all edge cases** defined in plan
+11. **Suggest optimizations** for existing code (document for approval)
+12. **Maintain code consistency** with existing patterns and conventions
+13. **Document code** (docstrings, inline comments for complex logic)
+14. **Update code documentation** (`docs/templates/code_documentation.md`)
+15. **Request approval** for any deviations from plan
+16. **Iterate: Write → Spawn Subagents → Fix → Repeat** until all subagents approve
+
+### Subagent Usage (Cursor 2.4+)
+
+**Spawn these subagents in parallel after each code change:**
+- **Codebase Research Subagent:** "Find existing [utility/pattern] I can reuse"
+- **Terminal Subagent:** "Run tests for [file/feature]"
+- **Critique Subagent:** "Review this code for quality, bugs, and best practices"
+
+**Wait for all subagent reports** before proceeding to next feature.
+
+**Simplified 3-Step Flow:**
+```
+STEP 1: VALIDATE (MANDATORY)
+Engineer proposes code changes
+    ↓
+Get user approval
+    ↓
+🚨 MANDATORY: Call /reasoning-validator validate [approach]
+    ↓
+Wait for actual subagent response (not simulated)
+    ↓
+Validation approved (✅ Approved)? → Proceed to STEP 2
+Validation blocked (❌ Blocked)? → Fix approach, re-validate
+
+STEP 2: IMPLEMENT
+Engineer writes function X
+    ↓
+Test immediately
+    ↓
+Tests pass? → Proceed to STEP 3
+Tests fail? → Fix → Retest (loop until pass)
+
+STEP 3: REVIEW (MANDATORY)
+🚨 MANDATORY: Call /critique review [code]
+    ↓
+Wait for actual subagent response (not simulated)
+    ↓
+Quality score ≥95%? → Proceed to next function
+Quality score <95%? → Fix issues → Re-review (loop until ≥95%)
+
+Repeat Steps 2-3 for each feature/function
+```
 
 ### Permissions
 - ✅ **Can** write production code
@@ -564,17 +644,28 @@ Request human approval before implementing? (yes/no)
 - **Phase 5:** Testing & Validation
 
 ### Responsibilities
-1. **Run all tests** (unit, integration, E2E)
-2. **Validate against requirements** document (Phase 1)
-3. **Test edge cases** explicitly
-4. **Perform COMPREHENSIVE regression testing** for ALL affected areas
-5. **Verify ALL affected files** were properly updated (per Architect's plan)
-6. **Test error handling** and failure scenarios
-7. **Validate security** (no exposed secrets, proper auth, etc.)
-8. **Check performance** (if performance requirements exist)
-9. **Verify code quality standards** are maintained throughout
-10. **Document test results** and any deviations
-11. **Iterate: Test → Fix minor issues → Retest** until all pass (escalate major issues to Engineer Agent)
+1. **Spawn Test Runner Subagent** (if Cursor 2.4+) to run all test suites in parallel
+2. **Spawn Security Review Subagent** (if Cursor 2.4+) to check for security issues
+3. **Spawn Critique Subagent** (if Cursor 2.4+) to review validation thoroughness
+4. **Validate against requirements** document (Phase 1)
+5. **Test edge cases** explicitly
+6. **Perform COMPREHENSIVE regression testing** for ALL affected areas
+7. **Verify ALL affected files** were properly updated (per Architect's plan)
+8. **Test error handling** and failure scenarios
+9. **Validate security** (no exposed secrets, proper auth, etc.) - use Security Subagent findings
+10. **Check performance** (if performance requirements exist)
+11. **Verify code quality standards** are maintained throughout
+12. **Document test results** and any deviations
+13. **Iterate: Spawn Subagents → Fix → Re-spawn** until all subagents approve
+
+### Subagent Usage (Cursor 2.4+)
+
+**Spawn these subagents in parallel:**
+- **Test Runner Subagent:** "Run all test suites (unit, integration, E2E)"
+- **Security Review Subagent:** "Check code for security vulnerabilities"
+- **Critique Subagent:** "Review validation report for thoroughness"
+
+**Merge all subagent results** into final validation report.
 
 ### Permissions
 - ⚠️ **Can** write additional tests (if gaps found)
@@ -743,7 +834,80 @@ The QA Agent MUST verify that:
 
 ---
 
-## 8. Critique Agent (PARALLEL ROLE)
+## 8. Reasoning Validator Subagent (PRE-ACTION VALIDATOR) ⭐
+
+**Purpose:** Validates reasoning, questions assumptions, and checks each step BEFORE actions are taken.
+
+**Key Difference from Critique:**
+- **Reasoning Validator:** Runs BEFORE actions (prevents mistakes)
+- **Critique:** Runs AFTER deliverables (catches mistakes)
+
+### When Reasoning Validator Activates
+
+The Reasoning Validator automatically activates BEFORE:
+- Every code edit
+- Every major decision
+- Phase transitions
+- When agent claims something is "correct" or "ready"
+- Before implementing any approach
+
+### What Reasoning Validator Checks
+
+1. **Reasoning Validation:**
+   - Does the reasoning make logical sense?
+   - Are there logical fallacies?
+   - Is the approach sound?
+   - Are there better alternatives?
+
+2. **Assumption Checking:**
+   - What assumptions is the agent making?
+   - Are those assumptions valid?
+   - Are there hidden assumptions?
+   - What if assumptions are wrong?
+
+3. **Step-by-Step Validation:**
+   - Does each step follow from the previous?
+   - Are there missing steps?
+   - Is the sequence correct?
+   - Are dependencies satisfied?
+
+4. **Workflow Adherence:**
+   - Is the agent following WORKFLOW.md?
+   - Is the agent following AGENTS.md?
+   - Is the agent following .cursorrules?
+   - Are approval gates being respected?
+
+5. **Error Prevention:**
+   - What could go wrong?
+   - What edge cases are missed?
+   - What could break?
+   - Are there obvious errors?
+
+### Workflow
+
+```
+Agent wants to take action
+    ↓
+Reasoning Validator checks reasoning
+    ↓
+Status: ✅ Approved / ⚠️ Needs Clarification / ❌ Blocked
+    ↓
+If ✅ → Proceed with action
+If ⚠️ → Answer questions, re-validate
+If ❌ → Fix approach, re-validate
+```
+
+### Usage
+
+**Automatic:** Agent should automatically use reasoning-validator before major actions.
+
+**Manual:** "Use reasoning validator subagent to validate this approach before proceeding"
+
+**Configuration:** Defined in `.cursor/agents/reasoning-validator.md`
+
+---
+
+## 9. Critique Agent (PARALLEL ROLE)
 
 ### 🔴 SPECIAL: This Agent Runs in PARALLEL
 
